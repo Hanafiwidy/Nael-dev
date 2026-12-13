@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>NaelTrack — Co-Pilot Harian Nael</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. Compact Header + Panduan Busui & Laporan DSA triggers -->
+    <header class="app-header">
+      <div class="brand-wrap">
+        <div class="brand-title-row">
+          <h1 class="brand-title">NaelTrack</h1>
+          <span id="age-pill" class="age-pill">Hari 1 • W1</span>
+        </div>
+        <p class="brand-sub">Nael Ezra Sagara</p>
+      </div>
+      <div class="header-actions">
+        <button id="open-busui-header" class="hdr-btn hdr-btn-pink" type="button" aria-label="Buka Panduan Busui">
+          Panduan Busui
+        </button>
+        <button id="open-dsa-btn" class="hdr-btn hdr-btn-sky" type="button" aria-label="Buka Laporan DSA">
+          Laporan DSA
+        </button>
+        <button id="open-settings-btn" class="hdr-icon-btn" type="button" aria-label="Pengaturan HPL dan Sync" title="HPL & Sync">
+          ⚙
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 2. Banner Oper Shift (1-line parent handover status) -->
+      <section class="handover-banner" aria-label="Banner Oper Shift">
+        <span class="handover-dot" aria-hidden="true"></span>
+        <p id="handover-text" class="handover-text">Update terakhir: belum ada log hari ini.</p>
+      </section>
+
+      <!-- 3. Hero Status Card ("Nael Hari Ini") -->
+      <section id="hero-card" class="card hero-card" aria-label="Nael Hari Ini">
+        <div class="hero-top-row">
+          <div>
+            <span class="section-eyebrow">Nael Hari Ini</span>
+            <h2 id="hero-week-heading" class="hero-heading">Minggu 1 • Adaptasi Dunia Baru</h2>
+          </div>
+          <span id="hero-phase-badge" class="phase-badge sunny">Sunny Week</span>
+        </div>
+
+        <div id="hero-preview-bar" class="preview-bar" hidden>
+          <span id="hero-preview-label">Pratinjau Minggu 1</span>
+          <button id="back-to-today-btn" class="inline-link-btn" type="button">Kembali ke Hari Ini</button>
+        </div>
+
+        <div id="hero-tags" class="tag-row"></div>
+        <p id="hero-summary" class="hero-summary"></p>
+
+        <div class="signs-box">
+          <span class="signs-label">Ciri wajar minggu ini:</span>
+          <ul id="hero-signs" class="signs-list"></ul>
+        </div>
+
+        <div class="hero-meta-row">
+          <span id="hero-next-side" class="next-side-pill">Sisi berikutnya: Kiri</span>
+          <span id="hero-hpl-note" class="hpl-note">HPL: sama dengan tgl lahir</span>
+        </div>
+      </section>
+
+      <!-- 4. Peta Fase Interaktif (W1–W52) — Wajib tepat di bawah Hero Card -->
+      <section class="card phase-map-card" aria-label="Peta Fase Interaktif W1 sampai W52">
+        <div class="card-head-row">
+          <div>
+            <h3 class="card-title">Peta Fase Interaktif (W1–W52)</h3>
+            <p class="card-sub">Tap minggu mana pun untuk cek jadwal Growth Spurt, Leap &amp; Regresi</p>
+          </div>
+        </div>
+
+        <div id="sim-buttons" class="sim-row" role="group" aria-label="Simulasi Fase"></div>
+
+        <div id="phase-timeline" class="phase-timeline" role="listbox" aria-label="Timeline 52 Minggu"></div>
+
+        <div class="phase-legend">
+          <span><i class="dot dot-sunny"></i>Sunny</span>
+          <span><i class="dot dot-stormy"></i>Stormy / Leap</span>
+          <span><i class="dot dot-gs"></i>Growth Spurt</span>
+          <span><i class="dot dot-reg"></i>Sleep Regression</span>
+        </div>
+      </section>
+
+      <!-- 5. Detektif Rewel & Target Harian -->
+      <section class="detective-target-grid">
+        <article class="card detective-card" aria-label="Detektif Rewel">
+          <div class="card-head-row">
+            <h3 class="card-title">Detektif Rewel</h3>
+            <span id="detective-badge" class="mini-pill">Siap Memantau</span>
+          </div>
+          <p id="detective-headline" class="detective-headline"></p>
+          <p id="detective-detail" class="detective-detail"></p>
+          <ol id="detective-steps" class="detective-steps"></ol>
+        </article>
+
+        <article id="target-card" class="card target-card" aria-label="Target Harian Minggu 1 dan 2">
+          <div class="card-head-row">
+            <div>
+              <h3 class="card-title">Target Harian Minggu 1–2</h3>
+              <p id="target-subtitle" class="card-sub">Pantau kecukupan ASI 14 hari awal</p>
+            </div>
+            <button id="open-busui-card" class="inline-chip-btn" type="button">Cek Panduan Busui</button>
+          </div>
+
+          <div id="target-bars" class="target-bars">
+            <div class="progress-item">
+              <div class="progress-label-row">
+                <span>Popok Pipis (24 jam)</span>
+                <strong id="pipis-count-label">0 / 6</strong>
+              </div>
+              <div class="progress-track"><div id="pipis-bar" class="progress-fill fill-sky"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label-row">
+                <span>Popok Pup (24 jam)</span>
+                <strong id="pup-count-label">0 / 3</strong>
+              </div>
+              <div class="progress-track"><div id="pup-bar" class="progress-fill fill-amber"></div></div>
+            </div>
+          </div>
+
+          <p id="target-note" class="target-note"></p>
+        </article>
+      </section>
+
+      <!-- Riwayat Singkat Log Hari Ini -->
+      <section class="card history-card" aria-label="Riwayat Log Hari Ini">
+        <div class="card-head-row">
+          <h3 class="card-title">Riwayat 24 Jam Terakhir</h3>
+          <span id="history-count" class="card-sub">0 catatan</span>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+    </main>
+
+    <!-- Fixed One-Handed Thumb-Zone Bottom Bar -->
+    <nav class="thumb-bar" aria-label="Aksi Cepat Satu Tangan">
+      <div class="thumb-nen-group">
+        <button id="nen-side-toggle" class="side-toggle-btn" type="button" aria-label="Ganti sisi menyusui Kiri atau Kanan">
+          Kiri
+        </button>
+        <button id="btn-nen" class="thumb-btn thumb-nen" type="button">
+          <span class="thumb-icon" aria-hidden="true">🤱</span>
+          <span id="nen-btn-label" class="thumb-label">Nen</span>
+        </button>
+      </div>
+
+      <button id="btn-pipis" class="thumb-btn thumb-pipis" type="button">
+        <span class="thumb-icon" aria-hidden="true">💧</span>
+        <span class="thumb-label">Pipis</span>
+      </button>
+
+      <button id="btn-pup" class="thumb-btn thumb-pup" type="button">
+        <span class="thumb-icon" aria-hidden="true">💩</span>
+        <span class="thumb-label">Pup</span>
+      </button>
+
+      <button id="btn-tidur" class="thumb-btn thumb-tidur" type="button">
+        <span class="thumb-icon" aria-hidden="true">🌙</span>
+        <span class="thumb-label">Tidur</span>
+      </button>
+
+      <button id="open-busui-bar" class="thumb-btn thumb-busui" type="button">
+        <span class="thumb-icon" aria-hidden="true">🩺</span>
+        <span class="thumb-label">Busui</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Panduan Busui Bergambar (ABM Clinical Protocol #36) -->
+  <div id="busui-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="busui-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="section-eyebrow">ABM Clinical Protocol #36</span>
+          <h2 id="busui-title" class="modal-title">Panduan Busui: Payudara Keras / Grenjelan</h2>
+        </div>
+        <button id="close-busui-btn" class="close-btn" type="button" aria-label="Tutup Panduan Busui">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="busui-steps" class="busui-steps"></div>
+
+        <section class="compress-timer-box" aria-label="Timer Kompres Dingin 20 Menit">
+          <div class="timer-head">
+            <div>
+              <h4>Timer Kompres Dingin (20 Menit)</h4>
+              <p id="compress-status" class="timer-sub">Siap dipakai di antara sesi menyusui.</p>
+            </div>
+            <span id="compress-display" class="timer-readout">20:00</span>
+          </div>
+          <div class="timer-actions">
+            <button id="compress-start" class="btn-solid btn-sky" type="button">Mulai</button>
+            <button id="compress-pause" class="btn-outline" type="button" disabled>Jeda</button>
+            <button id="compress-reset" class="btn-outline" type="button">Reset</button>
+          </div>
+        </section>
+
+        <section class="mastitis-box" aria-label="Kotak Waspada Mastitis">
+          <h4>⚠ Waspada Tanda Bahaya Mastitis</h4>
+          <p>Segera periksa ke dokter / konselor laktasi jika muncul salah satu tanda ini:</p>
+          <ul>
+            <li>Demam <strong>≥ 38,0°C</strong></li>
+            <li>Area payudara memerah meluas &amp; terasa panas</li>
+            <li>Nyeri semakin memburuk</li>
+            <li>Menggigil atau badan meriang seperti gejala flu</li>
+            <li>Benjolan/keras tidak membaik dalam <strong>24–48 jam</strong></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Laporan WhatsApp DSA -->
+  <div id="dsa-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="dsa-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="section-eyebrow">Ringkasan 24 Jam</span>
+          <h2 id="dsa-title" class="modal-title">Laporan WhatsApp ke DSA</h2>
+        </div>
+        <button id="close-dsa-btn" class="close-btn" type="button" aria-label="Tutup Laporan DSA">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="dsa-preview" class="dsa-textarea" rows="12" readonly aria-label="Teks Laporan DSA"></textarea>
+        <div class="modal-footer-actions">
+          <button id="copy-dsa-btn" class="btn-solid btn-sky" type="button">Salin Laporan ke WhatsApp</button>
+          <span id="copy-dsa-status" class="copy-status" role="status"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan HPL & Sync Keluarga -->
+  <div id="settings-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="section-eyebrow">Pengaturan &amp; Sync</span>
+          <h2 id="settings-title" class="modal-title">HPL &amp; Sinkronisasi Ayah-Ibu</h2>
+        </div>
+        <button id="close-settings-btn" class="close-btn" type="button" aria-label="Tutup Pengaturan">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label for="hpl-input">HPL / Hari Perkiraan Lahir (opsional)</label>
+          <input id="hpl-input" type="date" class="text-input">
+          <p class="field-hint">Menggeser jadwal Mental Leaps (Wonder Weeks) sesuai usia koreksi HPL. Tanggal lahir Nael tetap 8 Des 2026.</p>
+        </div>
+
+        <hr class="divider">
+
+        <div class="field-group">
+          <label for="sync-pin-input">PIN Keluarga (Sync Ayah-Ibu)</label>
+          <input id="sync-pin-input" type="text" class="text-input" placeholder="Misal: sagara-2026" autocomplete="off">
+        </div>
+        <div class="field-group">
+          <label for="sync-endpoint-input">Firebase RTDB URL (opsional)</label>
+          <input id="sync-endpoint-input" type="url" class="text-input" placeholder="https://nama-project-default-rtdb.firebaseio.com">
+          <p class="field-hint">Kosongkan untuk mode offline-only (`localStorage`). Bila diisi, data disinkronkan via `sync.js`.</p>
+        </div>
+
+        <div class="settings-actions">
+          <button id="save-settings-btn" class="btn-solid btn-sky" type="button">Simpan Pengaturan</button>
+          <button id="pull-sync-btn" class="btn-outline" type="button">Tarik Data Sync</button>
+        </div>
+        <p id="settings-status" class="copy-status" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <script defer src="./phases.js"></script>
+  <script defer src="./busui.js"></script>
+  <script defer src="./sync.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>

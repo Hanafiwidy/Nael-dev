@@ -1,0 +1,52 @@
+# AGENTS.md — AI Coding Agent Guidelines for NaelTrack
+
+## 1. Project Context
+- **Repository:** `naeltrack`
+- **Purpose:** Mobile-first newborn phase tracker & daily care co-pilot for **Nael Ezra Sagara** (DOB: `2026-12-08`).
+- **Primary Language:** Bahasa Indonesia (casual, warm, clear, and concise copy suitable for sleep-deprived parents).
+- **Target Hosting:** GitHub Pages (`nael.hanafiwidy.web.id` or `hanafiwidy.web.id/nael`).
+
+---
+
+## 2. Tech Stack & Architecture Rules
+- **Core Stack:** Semantic HTML5, Tailwind CSS, and modular Vanilla JavaScript (ES6+). Keep dependencies minimal; do not introduce heavy frameworks (Next.js/Webpack) unless explicitly requested.
+- **Asset & Path Portability:** Always use relative paths (`./styles.css`, `./app.js`, `./manifest.json`) so the app works identically under both root/subdomain hosting and subdirectory hosting (`/nael/`).
+- **State Persistence:**
+  - Always maintain `localStorage` as an immediate offline-first cache/fallback.
+  - When implementing cloud sync (Firebase/Supabase), isolate sync logic in a dedicated module (`sync.js`) so the UI remains responsive offline.
+- **Privacy by Default:** Keep `<meta name="robots" content="noindex, nofollow">` in `index.html`. Never hardcode production API keys without restricting them via domain referrer / security rules.
+
+---
+
+## 3. UI/UX & Layout Invariants (Strict)
+1. **True OLED Dark Mode Default:**
+   - Primary canvas background MUST be `#000000` (pure black) to prevent screen glare in dark bedrooms at night.
+   - Elevated cards should use `#0D0D10` or `#141418` with subtle `1px` borders (`#222228`).
+2. **Above-the-Fold Hierarchy (Do Not Reorder):**
+   - Top to bottom order on the main view MUST remain:
+     1. Compact Header + `Panduan Busui` & `Laporan DSA` triggers
+     2. `Banner Oper Shift` (1-line parent handover status)
+     3. `Hero Status Card` ("Nael Hari Ini")
+     4. **`Peta Fase Interaktif (W1–W52)`** (MUST stay immediately below the Hero Card—never push it to the bottom of the page)
+     5. `Detektif Rewel` & `Target Harian`
+3. **One-Handed Thumb-Zone Navigation:**
+   - Primary logging actions (`Nen`, `Pipis`, `Pup`, `Tidur`) MUST remain fixed at the bottom viewport (`bottom-0`) with minimum touch targets of `48px x 48px` and generous spacing for one-handed thumb use while holding a baby.
+
+---
+
+## 4. Medical & Lactation Content Guardrails
+- Any updates to the **Panduan Busui** (engorgement / plugged duct tutorial) MUST adhere to **Academy of Breastfeeding Medicine (ABM) Clinical Protocol #36**:
+  - Frame plugged ducts/engorgement as **ductal narrowing caused by surrounding tissue edema and inflammation**, NOT a solid plug that needs to be forcefully squeezed out.
+  - **DO NOT** recommend deep/painful massage, hard kneading, vibration tools, or prolonged hot compresses/hot showers on swollen breasts (these worsen edema and tissue trauma).
+  - **DO** emphasize: *Reverse Pressure Softening* before latching, feeding from the softer/more comfortable breast first, normal feeding on demand (avoiding excessive pumping), ultra-gentle lymphatic sweeping toward the armpit, and **cold compresses** (with the built-in 20-minute timer).
+  - **Always preserve Mastitis Red Flags:** fever `>= 38.0°C`, spreading redness/heat, worsening pain, flu-like chills, or lumps persisting beyond 24–48 hours require prompt medical evaluation.
+
+---
+
+## 5. Coding & Verification Checklist
+Before completing any code modification, verify:
+- [ ] Does `index.html` render cleanly at `375px` and `414px` mobile viewport widths without horizontal overflow?
+- [ ] Does changing the selected week on **Peta Fase (W1–W52)** immediately update both the **Hero Status Card** and **Detektif Rewel**?
+- [ ] Does tapping **Nen** accurately toggle the active timer and alternate the **Kiri / Kanan** breast indicator?
+- [ ] Does the **20-minute cold compress timer** inside *Panduan Busui* start, pause, and reset properly without memory leaks?
+- [ ] Are all paths relative (`./`) and free of broken external dependencies?

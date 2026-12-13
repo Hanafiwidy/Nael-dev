@@ -1,0 +1,19 @@
+{
+  "name": "NaelTrack — Co-Pilot Harian Nael",
+  "short_name": "NaelTrack",
+  "description": "Tracker fase tumbuh kembang, menyusui, popok, tidur, dan panduan laktasi untuk Nael Ezra Sagara.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
