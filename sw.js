@@ -1,4 +1,4 @@
-const CACHE_NAME = 'naeltrack-v1';
+const CACHE_NAME = 'naeltrack-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,7 @@ const ASSETS = [
   './busui.js',
   './sync.js',
   './manifest.json',
-  './icon.svg',
+  './icon.webp',
 ];
 
 self.addEventListener('install', (event) => {
