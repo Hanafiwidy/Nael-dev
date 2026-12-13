@@ -1,4 +1,4 @@
-const CACHE_NAME = 'naeltrack-v2';
+const CACHE_NAME = 'naeltrack-v3';
 const ASSETS = [
   './',
   './index.html',

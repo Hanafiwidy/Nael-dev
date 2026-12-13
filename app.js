@@ -14,9 +14,29 @@ const {
 } = window.NaelTrack;
 
 const STORAGE_KEY = 'naeltrack_state_v1';
+const THEME_KEY = 'naeltrack_theme_v1';
 const DAY_MS = 86400000;
 
 const $ = (id) => document.getElementById(id);
+
+function applyTheme(theme) {
+  const mode = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', mode);
+  localStorage.setItem(THEME_KEY, mode);
+  const meta = $('meta-theme-color');
+  if (meta) meta.setAttribute('content', mode === 'light' ? '#FAF7F0' : '#000000');
+  const sun = $('theme-icon-sun');
+  const moon = $('theme-icon-moon');
+  if (sun && moon) {
+    sun.toggleAttribute('hidden', mode === 'dark');
+    moon.toggleAttribute('hidden', mode === 'light');
+  }
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  applyTheme(current === 'light' ? 'dark' : 'light');
+}
 
 function loadState() {
   try {
@@ -104,9 +124,32 @@ function renderHeaderAndHandover() {
     parts.push(`Tidur (${formatClock(last.tidur.ts)})`);
   }
 
+  const dot = $('handover-dot');
+  if (dot) dot.hidden = !parts.length;
+
   $('handover-text').textContent = parts.length
-    ? `Update terakhir: ${parts.join(' • ')}`
-    : 'Update terakhir: belum ada log. Tap tombol bawah untuk mulai catat.';
+    ? parts.join(' • ')
+    : 'Belum ada catatan hari ini. Ketuk tombol di bawah untuk mulai mencatat.';
+}
+
+function getHeroMoodSvg(type) {
+  if (type === 'stormy') {
+    return `
+      <svg viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="29" fill="var(--gold-soft)" stroke="var(--gold-border)" stroke-width="2"/>
+        <path d="M21 37h22a6.5 6.5 0 0 0 1.2-12.9A9.5 9.5 0 0 0 26 21.5a7.5 7.5 0 0 0-5 15.5z" fill="var(--surface)" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M26 43l-1.5 4M33 43l-1.5 4M40 43l-1.5 4" stroke="var(--teal)" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`;
+  }
+  return `
+    <svg viewBox="0 0 64 64" fill="none">
+      <circle cx="32" cy="32" r="29" fill="var(--teal-soft)" stroke="var(--teal-border)" stroke-width="2"/>
+      <circle cx="38" cy="24" r="7" fill="var(--gold)" fill-opacity="0.85"/>
+      <path d="M20 40h23a6.5 6.5 0 0 0 1-12.9A9 9 0 0 0 26.5 24.5a7.5 7.5 0 0 0-6.5 15.5z" fill="var(--surface)" stroke="var(--teal)" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="28" cy="33" r="1.2" fill="var(--text)"/>
+      <circle cx="35" cy="33" r="1.2" fill="var(--text)"/>
+      <path d="M29.5 35.8c1.2 1.4 2.8 1.4 4 0" stroke="var(--coral)" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`;
 }
 
 function renderHeroAndDetective() {
@@ -114,6 +157,8 @@ function renderHeroAndDetective() {
   const phase = getPhaseData(selectedWeek, age.hplOffsetWeeks);
 
   $('hero-week-heading').textContent = `Minggu ${phase.week} • ${phase.title}`;
+  $('hero-card').classList.toggle('is-stormy', phase.type === 'stormy');
+  $('hero-mood-art').innerHTML = getHeroMoodSvg(phase.type);
   const badge = $('hero-phase-badge');
   badge.textContent = phase.typeLabel;
   badge.className = `phase-badge ${phase.type}`;
@@ -129,7 +174,7 @@ function renderHeroAndDetective() {
   const tagsEl = $('hero-tags');
   tagsEl.innerHTML = phase.tags.length
     ? phase.tags.map((t) => `<span class="phase-tag">${t}</span>`).join('')
-    : '<span class="phase-tag" style="color:var(--emerald)">Fase Stabil</span>';
+    : '<span class="phase-tag is-calm">Fase Stabil</span>';
 
   $('hero-summary').textContent = phase.summary;
   $('hero-signs').innerHTML = phase.signs.map((s) => `<li>${s}</li>`).join('');
@@ -218,11 +263,18 @@ function renderTargetsAndHistory() {
     return;
   }
 
+  const iconMap = {
+    nen: '<svg class="history-ico is-nen" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v2.5l2 2.5v9.5a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 18.5V9l2-2.5V4z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2"/></svg>',
+    pipis: '<svg class="history-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5C8.5 8.2 6.5 11.4 6.5 14.5a5.5 5.5 0 0 0 11 0c0-3.1-2-6.3-5.5-11z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/></svg>',
+    pup: '<svg class="history-ico is-pup" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h15l-1 6.5a5.5 5.5 0 0 1-5.4 4.5h-2.2a5.5 5.5 0 0 1-5.4-4.5l-1-6.5z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/></svg>',
+    tidur: '<svg class="history-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 14.2A6.8 6.8 0 0 1 9.8 5.5a6.8 6.8 0 1 0 8.7 8.7z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/></svg>',
+  };
+
   const labelMap = {
-    nen: (l) => `🤱 Nen ${l.side} • ${l.durationMin} menit`,
-    pipis: () => '💧 Popok Pipis',
-    pup: () => '💩 Popok Pup',
-    tidur: () => '🌙 Mulai Tidur',
+    nen: (l) => `Nen ${l.side} • ${l.durationMin} menit`,
+    pipis: () => 'Popok Pipis',
+    pup: () => 'Popok Pup',
+    tidur: () => 'Mulai Tidur',
   };
 
   listEl.innerHTML = recent
@@ -230,7 +282,7 @@ function renderTargetsAndHistory() {
     .map(
       (log) => `
       <li class="history-item">
-        <span>${labelMap[log.type](log)} <small style="color:var(--muted)">(${formatClock(log.ts)})</small></span>
+        <span class="history-main">${iconMap[log.type]}<span>${labelMap[log.type](log)} <span class="history-time">(${formatClock(log.ts)})</span></span></span>
         <button class="del-log-btn" type="button" data-del-id="${log.id}" aria-label="Hapus catatan">Hapus</button>
       </li>
     `,
@@ -484,6 +536,16 @@ function wireEvents() {
     $('settings-status').textContent = 'Data terbaru berhasil ditarik dari cloud.';
   });
 
+  $('theme-toggle-btn').addEventListener('click', toggleTheme);
+
+  // Tutup modal dengan tombol Escape (aksesibilitas keyboard)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!$('busui-modal').hidden) busui.close();
+    if (!$('dsa-modal').hidden) $('dsa-modal').hidden = true;
+    if (!$('settings-modal').hidden) $('settings-modal').hidden = true;
+  });
+
   // Refresh Detektif Rewel tiap 1 menit
   setInterval(() => {
     renderHeaderAndHandover();
@@ -491,6 +553,7 @@ function wireEvents() {
   }, 60000);
 }
 
+applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
 wireEvents();
 renderAll();
 
