@@ -1,12 +1,15 @@
 (() => {
 const {
   NAEL_PROFILE,
+  MIKHA_PROFILE,
+  MILESTONE_RANGES,
+  getMikhaAgeInfo,
+  getMilestoneData,
   SIMULATIONS,
   getBabyAgeInfo,
   getPhaseData,
   getNewbornDailyTarget,
   analyzeFussiness,
-  initBusuiModal,
   getSyncConfig,
   saveSyncConfig,
   pushCloudState,
@@ -15,6 +18,7 @@ const {
 
 const STORAGE_KEY = 'naeltrack_state_v1';
 const THEME_KEY = 'naeltrack_theme_v1';
+const PROFILE_KEY = 'naeltrack_active_profile';
 const DAY_MS = 86400000;
 
 const $ = (id) => document.getElementById(id);
@@ -56,7 +60,9 @@ function loadState() {
 }
 
 let state = loadState();
+let activeProfile = localStorage.getItem(PROFILE_KEY) === 'mikha' ? 'mikha' : 'nael';
 let selectedWeek = getBabyAgeInfo(new Date(), state.hpl).actualWeek;
+let selectedMikhaRange = getMikhaAgeInfo(new Date()).rangeId;
 let nenTickerId = null;
 let toastTimerId = null;
 
@@ -102,6 +108,15 @@ function getLastLogsByType() {
 }
 
 function renderHeaderAndHandover() {
+  if (activeProfile === 'mikha') {
+    const mikha = getMikhaAgeInfo(new Date());
+    $('brand-sub').textContent = MIKHA_PROFILE.name;
+    $('age-pill').textContent = `${mikha.shortLabel} • ${mikha.rangeLabel}`;
+    document.title = 'NaelTrack — Mikha';
+    return;
+  }
+  $('brand-sub').textContent = NAEL_PROFILE.name;
+  document.title = 'NaelTrack — Co-Pilot Harian Nael';
   const age = getBabyAgeInfo(new Date(), state.hpl);
   $('age-pill').textContent = `Hari ${age.dayOfLife} • W${age.actualWeek}`;
 
@@ -111,7 +126,9 @@ function renderHeaderAndHandover() {
   if (state.activeNen) {
     parts.push(`Sedang Nen ${state.activeNen.side} (${formatMmSs(Date.now() - state.activeNen.start)})`);
   } else if (last.nen) {
-    parts.push(`Nen ${last.nen.side} ${last.nen.durationMin} mnt (${formatClock(last.nen.end || last.nen.ts)})`);
+    parts.push(last.nen.instant
+      ? `Nen ${last.nen.side} (${formatClock(last.nen.ts)})`
+      : `Nen ${last.nen.side} ${last.nen.durationMin} mnt (${formatClock(last.nen.end || last.nen.ts)})`);
   }
 
   const lastDiaper = state.logs.find((l) => l.type === 'pipis' || l.type === 'pup');
@@ -271,7 +288,7 @@ function renderTargetsAndHistory() {
   };
 
   const labelMap = {
-    nen: (l) => `Nen ${l.side} • ${l.durationMin} menit`,
+    nen: (l) => (l.instant ? `Nen ${l.side}` : `Nen ${l.side} • ${l.durationMin} menit`),
     pipis: () => 'Popok Pipis',
     pup: () => 'Popok Pup',
     tidur: () => 'Mulai Tidur',
@@ -290,79 +307,109 @@ function renderTargetsAndHistory() {
     .join('');
 }
 
-function renderNenButton() {
-  const btn = $('btn-nen');
-  const label = $('nen-btn-label');
-  const sideBtn = $('nen-side-toggle');
-
-  if (state.activeNen) {
-    btn.classList.add('is-running');
-    label.textContent = formatMmSs(Date.now() - state.activeNen.start);
-    sideBtn.textContent = state.activeNen.side;
-    if (!nenTickerId) {
-      nenTickerId = setInterval(() => {
-        if (!state.activeNen) return;
-        label.textContent = formatMmSs(Date.now() - state.activeNen.start);
-        renderHeaderAndHandover();
-      }, 1000);
-    }
-  } else {
-    btn.classList.remove('is-running');
-    label.textContent = 'Nen';
-    sideBtn.textContent = state.nextSide;
-    if (nenTickerId) {
-      clearInterval(nenTickerId);
-      nenTickerId = null;
-    }
+function renderNenButtons() {
+  const kiri = $('btn-nen-kiri');
+  const kanan = $('btn-nen-kanan');
+  const activeSide = state.activeNen?.side;
+  kiri.classList.toggle('is-running', activeSide === 'Kiri');
+  kanan.classList.toggle('is-running', activeSide === 'Kanan');
+  kiri.classList.toggle('is-next', !state.activeNen && state.nextSide === 'Kiri');
+  kanan.classList.toggle('is-next', !state.activeNen && state.nextSide === 'Kanan');
+  $('nen-kiri-label').textContent = activeSide === 'Kiri' ? formatMmSs(Date.now() - state.activeNen.start) : 'Nen Kiri';
+  $('nen-kanan-label').textContent = activeSide === 'Kanan' ? formatMmSs(Date.now() - state.activeNen.start) : 'Nen Kanan';
+  if (state.activeNen && !nenTickerId) {
+    nenTickerId = setInterval(() => {
+      if (!state.activeNen) return;
+      renderNenButtons();
+      renderHeaderAndHandover();
+    }, 1000);
+  } else if (!state.activeNen && nenTickerId) {
+    clearInterval(nenTickerId);
+    nenTickerId = null;
   }
 }
 
+function applyProfileVisibility() {
+  const isMikha = activeProfile === 'mikha';
+  $('profile-nael-btn').classList.toggle('active', !isMikha);
+  $('profile-mikha-btn').classList.toggle('active', isMikha);
+  $('profile-nael-btn').setAttribute('aria-pressed', String(!isMikha));
+  $('profile-mikha-btn').setAttribute('aria-pressed', String(isMikha));
+  for (const id of ['handover-banner', 'hero-card', 'phase-map-card', 'detective-target-grid', 'history-card', 'thumb-bar']) {
+    $(id).hidden = isMikha;
+  }
+  $('mikha-hero-card').hidden = !isMikha;
+  $('mikha-milestone-card').hidden = !isMikha;
+  document.querySelector('.app-shell').classList.toggle('is-mikha', isMikha);
+}
+
+function renderMikha() {
+  const age = getMikhaAgeInfo(new Date());
+  $('mikha-phase-badge').textContent = age.phaseLabel;
+  $('mikha-age-heading').textContent = age.label;
+  $('mikha-age-detail').textContent = `${MIKHA_PROFILE.name} • Lahir 18 Sep 2024 • ${age.totalMonths} bulan penuh`;
+  $('milestone-active-label').textContent = `${getMilestoneData(selectedMikhaRange).label}${selectedMikhaRange === age.rangeId ? ' (Usia Sekarang)' : ''}`;
+  $('milestone-range-row').innerHTML = MILESTONE_RANGES.map(
+    (r) => `<button class="sim-btn ${r.id === selectedMikhaRange ? 'active' : ''}" type="button" data-mikha-range="${r.id}">${r.label}${r.id === age.rangeId ? ' • Sekarang' : ''}</button>`,
+  ).join('');
+  const data = getMilestoneData(selectedMikhaRange);
+  const fill = (id, items) => {
+    $(id).innerHTML = items.map((i) => `<li>${i}</li>`).join('');
+  };
+  fill('milestone-bahasa', data.pillars.bahasa);
+  fill('milestone-motorik-kasar', data.pillars.motorikKasar);
+  fill('milestone-motorik-halus', data.pillars.motorikHalusKognitif);
+  fill('milestone-sosial', data.pillars.sosial);
+  fill('milestone-stimulasi', data.stimulasi);
+  fill('milestone-redflags', data.redFlags);
+}
+
 function renderAll() {
+  applyProfileVisibility();
   renderHeaderAndHandover();
+  if (activeProfile === 'mikha') {
+    renderMikha();
+    return;
+  }
   renderHeroAndDetective();
   renderPhaseMap();
   renderTargetsAndHistory();
-  renderNenButton();
+  renderNenButtons();
 }
 
-function toggleNen() {
-  if (!state.activeNen) {
-    state.activeNen = { start: Date.now(), side: state.nextSide };
-    persist();
-    renderAll();
-    showToast(`Timer Nen ${state.activeNen.side} dimulai`);
-  } else {
-    const end = Date.now();
-    const durationMin = Math.max(1, Math.round((end - state.activeNen.start) / 60000));
+function logNen(side) {
+  const now = Date.now();
+  if (state.activeNen) {
+    // Sesi timer versi lama yang masih berjalan: selesaikan dengan sisi aslinya.
     const finishedSide = state.activeNen.side;
-
     state.logs.unshift({
-      id: `${end}-${Math.random().toString(36).slice(2, 6)}`,
+      id: `${now}-${Math.random().toString(36).slice(2, 6)}`,
       type: 'nen',
       ts: state.activeNen.start,
-      end,
-      durationMin,
+      end: now,
+      durationMin: Math.max(1, Math.round((now - state.activeNen.start) / 60000)),
       side: finishedSide,
     });
-
     state.activeNen = null;
     state.nextSide = finishedSide === 'Kiri' ? 'Kanan' : 'Kiri';
     persist();
     renderAll();
-    showToast(`Tersimpan: Nen ${finishedSide} (${durationMin} mnt). Berikutnya: ${state.nextSide}`);
+    showToast(`Tersimpan: Nen ${finishedSide}. Berikutnya: ${state.nextSide}`);
+    return;
   }
-}
-
-function toggleNenSide() {
-  const flipped = (state.activeNen ? state.activeNen.side : state.nextSide) === 'Kiri' ? 'Kanan' : 'Kiri';
-  if (state.activeNen) {
-    state.activeNen.side = flipped;
-  } else {
-    state.nextSide = flipped;
-  }
+  state.logs.unshift({
+    id: `${now}-${Math.random().toString(36).slice(2, 6)}`,
+    type: 'nen',
+    ts: now,
+    end: now,
+    durationMin: 1,
+    side,
+    instant: true,
+  });
+  state.nextSide = side === 'Kiri' ? 'Kanan' : 'Kiri';
   persist();
-  renderNenButton();
-  renderHeroAndDetective();
+  renderAll();
+  showToast(`Tersimpan: Nen ${side}. Berikutnya: ${state.nextSide}`);
 }
 
 function logInstant(type, label) {
@@ -375,36 +422,6 @@ function logInstant(type, label) {
   persist();
   renderAll();
   showToast(`${label} dicatat (${formatClock(now)})`);
-}
-
-function buildDsaReportText() {
-  const age = getBabyAgeInfo(new Date(), state.hpl);
-  const phase = getPhaseData(age.actualWeek, age.hplOffsetWeeks);
-  const recent = getLast24hLogs();
-
-  const nenLogs = recent.filter((l) => l.type === 'nen');
-  const totalNenMin = nenLogs.reduce((sum, l) => sum + (l.durationMin || 0), 0);
-  const pipisCount = recent.filter((l) => l.type === 'pipis').length;
-  const pupCount = recent.filter((l) => l.type === 'pup').length;
-  const tidurCount = recent.filter((l) => l.type === 'tidur').length;
-  const lastNen = nenLogs[0];
-
-  const target = getNewbornDailyTarget(age.dayOfLife);
-  const targetLine = target
-    ? `Target Harian (Hari ke-${age.dayOfLife}): Pipis ${pipisCount}/${target.pipisTarget}, Pup ${pupCount}/${target.pupTarget}`
-    : `Output 24 jam: Pipis ${pipisCount}x, Pup ${pupCount}x`;
-
-  return [
-    `*Laporan Harian 24 Jam — ${NAEL_PROFILE.name}*`,
-    `Tgl Lahir: 8 Des 2026 (Usia: Hari ke-${age.dayOfLife} / Minggu ${age.actualWeek})`,
-    `Fase Saat Ini: ${phase.typeLabel}${phase.tags.length ? ` (${phase.tags.join(', ')})` : ''}`,
-    ``,
-    `• *Menyusui (Nen):* ${nenLogs.length}x (total ~${totalNenMin} menit)${lastNen ? ` | terakhir ${lastNen.side} pukul ${formatClock(lastNen.end || lastNen.ts)}` : ''}`,
-    `• *Popok Pipis:* ${pipisCount}x`,
-    `• *Popok Pup:* ${pupCount}x`,
-    `• *Sesi Tidur tercatat:* ${tidurCount}x`,
-    `• ${targetLine}`,
-  ].join('\n');
 }
 
 function wireEvents() {
@@ -431,9 +448,9 @@ function wireEvents() {
     renderPhaseMap();
   });
 
-  // Bottom bar tracking
-  $('btn-nen').addEventListener('click', toggleNen);
-  $('nen-side-toggle').addEventListener('click', toggleNenSide);
+  // Bottom bar tracking (1-tap Nen Kiri / Nen Kanan)
+  $('btn-nen-kiri').addEventListener('click', () => logNen('Kiri'));
+  $('btn-nen-kanan').addEventListener('click', () => logNen('Kanan'));
   $('btn-pipis').addEventListener('click', () => logInstant('pipis', 'Popok Pipis'));
   $('btn-pup').addEventListener('click', () => logInstant('pup', 'Popok Pup'));
   $('btn-tidur').addEventListener('click', () => logInstant('tidur', 'Tidur'));
@@ -448,47 +465,22 @@ function wireEvents() {
     showToast('Catatan dihapus');
   });
 
-  // Modal Panduan Busui
-  const busui = initBusuiModal({
-    modalEl: $('busui-modal'),
-    stepsEl: $('busui-steps'),
-    timerDisplayEl: $('compress-display'),
-    startBtn: $('compress-start'),
-    pauseBtn: $('compress-pause'),
-    resetBtn: $('compress-reset'),
-    statusEl: $('compress-status'),
-  });
+  // Profile Switcher Nael | Mikha (log Nael di STORAGE_KEY tidak disentuh)
+  const setProfile = (profile) => {
+    activeProfile = profile;
+    localStorage.setItem(PROFILE_KEY, profile);
+    if (profile === 'mikha') selectedMikhaRange = getMikhaAgeInfo(new Date()).rangeId;
+    renderAll();
+  };
+  $('profile-nael-btn').addEventListener('click', () => setProfile('nael'));
+  $('profile-mikha-btn').addEventListener('click', () => setProfile('mikha'));
 
-  $('open-busui-header').addEventListener('click', busui.open);
-  $('open-busui-card').addEventListener('click', busui.open);
-  $('open-busui-bar').addEventListener('click', busui.open);
-  $('close-busui-btn').addEventListener('click', busui.close);
-  $('busui-modal').addEventListener('click', (e) => {
-    if (e.target.id === 'busui-modal') busui.close();
-  });
-
-  // Modal Laporan DSA
-  $('open-dsa-btn').addEventListener('click', () => {
-    $('dsa-preview').value = buildDsaReportText();
-    $('copy-dsa-status').textContent = '';
-    $('dsa-modal').hidden = false;
-  });
-  $('close-dsa-btn').addEventListener('click', () => {
-    $('dsa-modal').hidden = true;
-  });
-  $('dsa-modal').addEventListener('click', (e) => {
-    if (e.target.id === 'dsa-modal') $('dsa-modal').hidden = true;
-  });
-
-  $('copy-dsa-btn').addEventListener('click', async () => {
-    const text = $('dsa-preview').value;
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      $('dsa-preview').select();
-      document.execCommand('copy');
-    }
-    $('copy-dsa-status').textContent = 'Laporan tersalin! Siap ditempel ke WhatsApp DSA.';
+  // Peta Milestone Mikha interaksi (delegation)
+  $('milestone-range-row').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-mikha-range]');
+    if (!btn) return;
+    selectedMikhaRange = btn.dataset.mikhaRange;
+    renderMikha();
   });
 
   // Modal Pengaturan HPL & Sync
@@ -541,15 +533,18 @@ function wireEvents() {
   // Tutup modal dengan tombol Escape (aksesibilitas keyboard)
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (!$('busui-modal').hidden) busui.close();
-    if (!$('dsa-modal').hidden) $('dsa-modal').hidden = true;
     if (!$('settings-modal').hidden) $('settings-modal').hidden = true;
   });
 
-  // Refresh Detektif Rewel tiap 1 menit
+  // Refresh relatif tiap 1 menit (Detektif Rewel mode Nael / umur Mikha mode Mikha)
   setInterval(() => {
-    renderHeaderAndHandover();
-    renderHeroAndDetective();
+    if (activeProfile === 'mikha') {
+      renderHeaderAndHandover();
+      renderMikha();
+    } else {
+      renderHeaderAndHandover();
+      renderHeroAndDetective();
+    }
   }, 60000);
 }
 

@@ -15,7 +15,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- 1. Compact Header + Theme Toggle, Panduan Busui & Laporan DSA -->
+    <!-- 1. Compact Header + Profile Switcher (Nael | Mikha), Theme Toggle & Settings -->
     <header class="app-header">
       <div class="brand-wrap">
         <img
@@ -31,11 +31,15 @@
             <h1 class="brand-title">NaelTrack</h1>
             <span id="age-pill" class="age-pill">Hari 1 • W1</span>
           </div>
-          <p class="brand-sub">Nael Ezra Sagara</p>
+          <p id="brand-sub" class="brand-sub">Nael Ezra Sagara</p>
         </div>
       </div>
 
       <div class="header-actions">
+        <div class="profile-switch" role="group" aria-label="Pilih profil anak">
+          <button id="profile-nael-btn" class="profile-switch-btn active" type="button" aria-pressed="true">Nael</button>
+          <button id="profile-mikha-btn" class="profile-switch-btn" type="button" aria-pressed="false">Mikha</button>
+        </div>
         <button id="theme-toggle-btn" class="hdr-icon-btn" type="button" aria-label="Ganti mode gelap atau terang" title="Mode Gelap / Terang">
           <svg id="theme-icon-sun" class="ico" viewBox="0 0 24 24" aria-hidden="true" hidden>
             <circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2"/>
@@ -44,12 +48,6 @@
           <svg id="theme-icon-moon" class="ico" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
           </svg>
-        </button>
-        <button id="open-busui-header" class="hdr-btn hdr-btn-busui" type="button" aria-label="Buka Panduan Busui">
-          Panduan Busui
-        </button>
-        <button id="open-dsa-btn" class="hdr-btn hdr-btn-dsa" type="button" aria-label="Buka Laporan DSA">
-          Laporan DSA
         </button>
         <button id="open-settings-btn" class="hdr-icon-btn" type="button" aria-label="Pengaturan HPL dan Sync" title="HPL & Sync">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
@@ -62,7 +60,7 @@
 
     <main class="main-content">
       <!-- 2. Banner Oper Shift (1-line parent handover status) -->
-      <section class="handover-banner" aria-label="Banner Oper Shift">
+      <section id="handover-banner" class="handover-banner" aria-label="Banner Oper Shift">
         <span id="handover-dot" class="handover-dot" aria-hidden="true" hidden></span>
         <span class="handover-tag">Oper Shift</span>
         <p id="handover-text" class="handover-text">Belum ada catatan hari ini. Ketuk tombol di bawah untuk mulai mencatat.</p>
@@ -102,8 +100,56 @@
         </div>
       </section>
 
-      <!-- 4. Peta Fase Interaktif (W1–W52) — Wajib tepat di bawah Hero Card -->
-      <section class="card phase-map-card" aria-label="Peta Fase Interaktif W1 sampai W52">
+      <!-- Profil Mikha (milestone-only): usia presisi & Peta Milestone Toddler -->
+      <section id="mikha-hero-card" class="card hero-card" aria-label="Mikha Hari Ini" hidden>
+        <div class="hero-kicker-row">
+          <span class="section-eyebrow">Mikha Hari Ini</span>
+          <span id="mikha-phase-badge" class="phase-badge sunny">Fase Toddler</span>
+        </div>
+        <h2 id="mikha-age-heading" class="hero-heading">—</h2>
+        <p id="mikha-age-detail" class="hero-summary"></p>
+        <p class="field-hint">Acuan umum Buku KIA / IDAI / CDC — bukan penilaian medis. Konsultasikan ke DSA bila ada keraguan.</p>
+      </section>
+
+      <section id="mikha-milestone-card" class="card" aria-label="Peta Milestone Perkembangan Toddler" hidden>
+        <div class="card-head-row">
+          <div>
+            <h3 class="card-title">Peta Milestone Perkembangan Toddler (18 Bln – 5 Thn)</h3>
+            <p class="card-sub">Ketuk rentang usia untuk melihat capaian, stimulasi, dan red flags</p>
+          </div>
+          <span id="milestone-active-label" class="mini-pill">Usia Sekarang</span>
+        </div>
+        <div id="milestone-range-row" class="sim-row" role="group" aria-label="Rentang Usia Milestone"></div>
+        <div class="milestone-grid">
+          <div class="signs-box">
+            <span class="signs-label">Bahasa &amp; Komunikasi</span>
+            <ul id="milestone-bahasa" class="signs-list"></ul>
+          </div>
+          <div class="signs-box">
+            <span class="signs-label">Motorik Kasar</span>
+            <ul id="milestone-motorik-kasar" class="signs-list"></ul>
+          </div>
+          <div class="signs-box">
+            <span class="signs-label">Motorik Halus &amp; Kognitif</span>
+            <ul id="milestone-motorik-halus" class="signs-list"></ul>
+          </div>
+          <div class="signs-box">
+            <span class="signs-label">Sosial-Emosional &amp; Kemandirian</span>
+            <ul id="milestone-sosial" class="signs-list"></ul>
+          </div>
+          <div class="signs-box">
+            <span class="signs-label">Ide Stimulasi Harian</span>
+            <ul id="milestone-stimulasi" class="signs-list"></ul>
+          </div>
+          <div class="milestone-redflags">
+            <span class="signs-label">Red Flags (Kapan Konsul DSA)</span>
+            <ul id="milestone-redflags" class="signs-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Peta Fase Interaktif (W1–W52) — Wajib tepat di bawah Hero Card (mode Nael) -->
+      <section id="phase-map-card" class="card phase-map-card" aria-label="Peta Fase Interaktif W1 sampai W52">
         <div class="card-head-row">
           <div>
             <h3 class="card-title">Peta Fase Interaktif (W1–W52)</h3>
@@ -124,7 +170,7 @@
       </section>
 
       <!-- 5. Detektif Rewel & Target Harian -->
-      <section class="detective-target-grid">
+      <section id="detective-target-grid" class="detective-target-grid">
         <article class="card detective-card" aria-label="Detektif Rewel">
           <div class="card-head-row">
             <h3 class="card-title">Detektif Rewel</h3>
@@ -141,7 +187,6 @@
               <h3 class="card-title">Target Harian Minggu 1–2</h3>
               <p id="target-subtitle" class="card-sub">Pantau kecukupan ASI 14 hari awal</p>
             </div>
-            <button id="open-busui-card" class="inline-chip-btn" type="button">Panduan Busui</button>
           </div>
 
           <div id="target-bars" class="target-bars">
@@ -166,7 +211,7 @@
       </section>
 
       <!-- Riwayat Singkat Log Hari Ini -->
-      <section class="card history-card" aria-label="Riwayat Log 24 Jam Terakhir">
+      <section id="history-card" class="card history-card" aria-label="Riwayat Log 24 Jam Terakhir">
         <div class="card-head-row">
           <h3 class="card-title">Riwayat 24 Jam Terakhir</h3>
           <span id="history-count" class="card-sub">0 catatan</span>
@@ -176,19 +221,22 @@
     </main>
 
     <!-- Fixed One-Handed Thumb-Zone Navigation (Bottom 0, >=48x48px) -->
-    <nav class="thumb-bar" aria-label="Aksi Cepat Satu Tangan">
-      <div class="thumb-nen-group">
-        <button id="nen-side-toggle" class="side-toggle-btn" type="button" aria-label="Ganti sisi menyusui Kiri atau Kanan">
-          Kiri
-        </button>
-        <button id="btn-nen" class="thumb-btn thumb-nen" type="button">
-          <svg class="thumb-ico" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 4h6v2.5l2 2.5v9.5a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 18.5V9l2-2.5V4z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M10.5 2.5h3M10 12h2.5M10 15h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-          <span id="nen-btn-label" class="thumb-label">Nen</span>
-        </button>
-      </div>
+    <nav id="thumb-bar" class="thumb-bar" aria-label="Aksi Cepat Satu Tangan">
+      <button id="btn-nen-kiri" class="thumb-btn thumb-nen" type="button" aria-label="Catat Nen Kiri">
+        <svg class="thumb-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 4h6v2.5l2 2.5v9.5a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 18.5V9l2-2.5V4z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M10.5 2.5h3M10 12h2.5M10 15h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span id="nen-kiri-label" class="thumb-label">Nen Kiri</span>
+      </button>
+
+      <button id="btn-nen-kanan" class="thumb-btn thumb-nen" type="button" aria-label="Catat Nen Kanan">
+        <svg class="thumb-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 4h6v2.5l2 2.5v9.5a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 18.5V9l2-2.5V4z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M10.5 2.5h3M10 12h2.5M10 15h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span id="nen-kanan-label" class="thumb-label">Nen Kanan</span>
+      </button>
 
       <button id="btn-pipis" class="thumb-btn thumb-pipis" type="button">
         <svg class="thumb-ico" viewBox="0 0 24 24" aria-hidden="true">
@@ -212,79 +260,7 @@
         </svg>
         <span class="thumb-label">Tidur</span>
       </button>
-
-      <button id="open-busui-bar" class="thumb-btn thumb-busui" type="button">
-        <svg class="thumb-ico" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 20s-7-4.4-7-9.6A4.2 4.2 0 0 1 12 7.5a4.2 4.2 0 0 1 7 2.9C19 15.6 12 20 12 20z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M12 10.5v4M10 12.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        <span class="thumb-label">Busui</span>
-      </button>
     </nav>
-  </div>
-
-  <!-- Modal Panduan Busui Bergambar (ABM Clinical Protocol #36) -->
-  <div id="busui-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="busui-title">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <div>
-          <span class="section-eyebrow">ABM Clinical Protocol #36</span>
-          <h2 id="busui-title" class="modal-title">Panduan Busui: Payudara Keras / Grenjelan</h2>
-        </div>
-        <button id="close-busui-btn" class="close-btn" type="button" aria-label="Tutup Panduan Busui">Tutup</button>
-      </div>
-
-      <div class="modal-body">
-        <div id="busui-steps" class="busui-steps"></div>
-
-        <section class="compress-timer-box" aria-label="Timer Kompres Dingin 20 Menit">
-          <div class="timer-head">
-            <div>
-              <h4>Timer Kompres Dingin (20 Menit)</h4>
-              <p id="compress-status" class="timer-sub">Siap dipakai di antara sesi menyusui.</p>
-            </div>
-            <span id="compress-display" class="timer-readout">20:00</span>
-          </div>
-          <div class="timer-actions">
-            <button id="compress-start" class="btn-solid btn-teal" type="button">Mulai</button>
-            <button id="compress-pause" class="btn-outline" type="button" disabled>Jeda</button>
-            <button id="compress-reset" class="btn-outline" type="button">Reset</button>
-          </div>
-        </section>
-
-        <section class="mastitis-box" aria-label="Kotak Waspada Mastitis">
-          <h4>Waspada Tanda Bahaya Mastitis</h4>
-          <p>Segera periksa ke dokter atau konselor laktasi bila muncul salah satu tanda berikut:</p>
-          <ul>
-            <li>Demam <strong>≥ 38,0°C</strong></li>
-            <li>Area payudara memerah meluas &amp; terasa panas</li>
-            <li>Nyeri semakin memburuk</li>
-            <li>Menggigil atau badan meriang seperti gejala flu</li>
-            <li>Benjolan/keras tidak membaik dalam <strong>24–48 jam</strong></li>
-          </ul>
-        </section>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Laporan WhatsApp DSA -->
-  <div id="dsa-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="dsa-title">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <div>
-          <span class="section-eyebrow">Ringkasan 24 Jam</span>
-          <h2 id="dsa-title" class="modal-title">Laporan WhatsApp ke DSA</h2>
-        </div>
-        <button id="close-dsa-btn" class="close-btn" type="button" aria-label="Tutup Laporan DSA">Tutup</button>
-      </div>
-      <div class="modal-body">
-        <textarea id="dsa-preview" class="dsa-textarea" rows="12" readonly aria-label="Teks Laporan DSA"></textarea>
-        <div class="modal-footer-actions">
-          <button id="copy-dsa-btn" class="btn-solid btn-teal" type="button">Salin Laporan ke WhatsApp</button>
-          <span id="copy-dsa-status" class="copy-status" role="status"></span>
-        </div>
-      </div>
-    </div>
   </div>
 
   <!-- Modal Pengaturan HPL & Sync Keluarga -->
@@ -328,7 +304,6 @@
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
   <script defer src="./phases.js"></script>
-  <script defer src="./busui.js"></script>
   <script defer src="./sync.js"></script>
   <script defer src="./app.js"></script>
 </body>

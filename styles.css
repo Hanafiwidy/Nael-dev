@@ -170,27 +170,34 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   flex-wrap: wrap;
 }
 
-.hdr-btn {
-  min-height: 44px;
-  padding: 6px 10px;
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 700;
+.profile-switch {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-alt);
+}
+
+.profile-switch-btn {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
   white-space: nowrap;
 }
 
-.hdr-btn-busui {
-  color: var(--coral);
-  border-color: var(--coral-border);
-  background: var(--coral-soft);
+.profile-switch-btn.active {
+  background: var(--teal);
+  color: var(--btn-ink);
 }
 
-.hdr-btn-dsa {
-  color: var(--teal);
-  border-color: var(--teal-border);
-  background: var(--teal-soft);
+.app-shell.is-mikha {
+  padding-bottom: 22px;
 }
 
 .hdr-icon-btn {
@@ -444,6 +451,25 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 
 .signs-list li + li {
   margin-top: 3px;
+}
+
+.milestone-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.milestone-redflags {
+  background: var(--coral-soft);
+  border: 1px solid var(--coral-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+@media (min-width: 720px) {
+  .milestone-grid {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .hero-meta-row {
@@ -783,27 +809,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   border-top: 1px solid var(--border);
   padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
   display: grid;
-  grid-template-columns: 102px repeat(4, minmax(48px, 1fr));
+  grid-template-columns: repeat(5, minmax(48px, 1fr));
   gap: 6px;
   z-index: 40;
-}
-
-.thumb-nen-group {
-  display: grid;
-  grid-template-columns: 48px 1fr;
-  gap: 4px;
-}
-
-.side-toggle-btn {
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0 4px;
-  border-radius: 13px;
-  border: 1px solid var(--coral-border);
-  background: var(--coral-soft);
-  color: var(--coral);
-  font-size: 0.73rem;
-  font-weight: 800;
 }
 
 .thumb-btn {
@@ -843,10 +851,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   color: #FFFFFF;
 }
 
+.thumb-nen.is-next {
+  background: var(--coral-soft);
+  box-shadow: inset 0 0 0 2px var(--coral);
+}
+
 .thumb-pipis { color: var(--teal); }
 .thumb-pup { color: var(--gold); }
 .thumb-tidur { color: var(--teal); }
-.thumb-busui { color: var(--coral); }
 
 /* Modals (Solid surfaces, elevated shadow marker only) */
 .modal-backdrop {

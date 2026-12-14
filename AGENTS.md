@@ -23,23 +23,17 @@
    - Primary canvas background MUST be `#000000` (pure black) to prevent screen glare in dark bedrooms at night.
    - Elevated cards should use `#0D0D10` or `#141418` with subtle `1px` borders (`#222228`).
 2. **Above-the-Fold Hierarchy (Do Not Reorder):**
-   - Top to bottom order on the main view MUST remain:
-     1. Compact Header + `Panduan Busui` & `Laporan DSA` triggers
-     2. `Banner Oper Shift` (1-line parent handover status)
-     3. `Hero Status Card` ("Nael Hari Ini")
-     4. **`Peta Fase Interaktif (W1–W52)`** (MUST stay immediately below the Hero Card—never push it to the bottom of the page)
-     5. `Detektif Rewel` & `Target Harian`
-3. **One-Handed Thumb-Zone Navigation:**
-   - Primary logging actions (`Nen`, `Pipis`, `Pup`, `Tidur`) MUST remain fixed at the bottom viewport (`bottom-0`) with minimum touch targets of `48px x 48px` and generous spacing for one-handed thumb use while holding a baby.
+   - Header MUST be: brand/logo + active child name & age/phase pill (left); **Profile Switcher (`Nael` | `Mikha`)**, Theme Toggle, Settings (right). Do NOT re-add `Panduan Busui` / `Laporan DSA` header buttons (removed per PRD).
+   - Mode `Nael` (`full-tracker`) only, top to bottom: `Banner Oper Shift` → `Hero Status Card` ("Nael Hari Ini") → **`Peta Fase Interaktif (W1–W52)`** (MUST stay immediately below the Hero Card—never push it to the bottom) → `Detektif Rewel` & `Target Harian` → `Riwayat 24 Jam` → Bottom Action Bar.
+   - Mode `Mikha` (`milestone-only`, active profile in `localStorage` key `naeltrack_active_profile`): show only Kartu Usia Presisi (Tahun/Bulan/Hari) + `Peta Milestone Toddler (18 Bln – 5 Thn)`; hide Oper Shift, Target Harian, Detektif Rewel, Peta Fase W1–W52, Riwayat, and Bottom Action Bar.
+3. **One-Handed Thumb-Zone Navigation (mode Nael only):**
+   - Primary logging actions are 5 one-tap buttons (`Nen Kiri`, `Nen Kanan`, `Pipis`, `Pup`, `Tidur`) fixed at the bottom viewport (`bottom-0`) with minimum touch targets of `48px x 48px` and generous spacing for one-handed thumb use while holding a baby. Tapping `Nen Kiri`/`Nen Kanan` logs that side instantly (existing `nen` log schema) and flips `Sisi berikutnya`. Never rename/remove the existing Nael log key `naeltrack_state_v1`.
 
 ---
 
-## 4. Medical & Lactation Content Guardrails
-- Any updates to the **Panduan Busui** (engorgement / plugged duct tutorial) MUST adhere to **Academy of Breastfeeding Medicine (ABM) Clinical Protocol #36**:
-  - Frame plugged ducts/engorgement as **ductal narrowing caused by surrounding tissue edema and inflammation**, NOT a solid plug that needs to be forcefully squeezed out.
-  - **DO NOT** recommend deep/painful massage, hard kneading, vibration tools, or prolonged hot compresses/hot showers on swollen breasts (these worsen edema and tissue trauma).
-  - **DO** emphasize: *Reverse Pressure Softening* before latching, feeding from the softer/more comfortable breast first, normal feeding on demand (avoiding excessive pumping), ultra-gentle lymphatic sweeping toward the armpit, and **cold compresses** (with the built-in 20-minute timer).
-  - **Always preserve Mastitis Red Flags:** fever `>= 38.0°C`, spreading redness/heat, worsening pain, flu-like chills, or lumps persisting beyond 24–48 hours require prompt medical evaluation.
+## 4. Medical Content Guardrails
+- The **Panduan Busui** modal and `busui.js` were removed per PRD (Dec 2026); do not reintroduce them without a new PRD.
+- Mikha milestone content is general information referencing Buku KIA / IDAI / CDC milestones only — never present it as a medical assessment. Always keep the disclaimer and per-range **Red Flags (Kapan Konsul DSA)** visible.
 
 ---
 
@@ -47,6 +41,6 @@
 Before completing any code modification, verify:
 - [ ] Does `index.html` render cleanly at `375px` and `414px` mobile viewport widths without horizontal overflow?
 - [ ] Does changing the selected week on **Peta Fase (W1–W52)** immediately update both the **Hero Status Card** and **Detektif Rewel**?
-- [ ] Does tapping **Nen** accurately toggle the active timer and alternate the **Kiri / Kanan** breast indicator?
-- [ ] Does the **20-minute cold compress timer** inside *Panduan Busui* start, pause, and reset properly without memory leaks?
+- [ ] Does tapping **Nen Kiri / Nen Kanan** log that side instantly, flip **Sisi berikutnya**, and preserve existing Nael `localStorage` logs?
+- [ ] Does switching to **Mikha** hide all Nael tracker components, show exact age (Tahun/Bulan/Hari) with the auto-selected range, and update the 4 pillars / stimulasi / red flags when the range changes?
 - [ ] Are all paths relative (`./`) and free of broken external dependencies?

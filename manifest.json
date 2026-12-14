@@ -1,7 +1,7 @@
 {
-  "name": "NaelTrack — Co-Pilot Harian Nael",
+  "name": "NaelTrack — Nael & Mikha",
   "short_name": "NaelTrack",
-  "description": "Tracker fase tumbuh kembang, menyusui, popok, tidur, dan panduan laktasi untuk Nael Ezra Sagara.",
+  "description": "Tracker harian Nael Ezra Sagara dan peta milestone toddler Mikhayla Hanna Eleanor.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

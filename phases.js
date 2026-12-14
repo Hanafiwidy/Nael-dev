@@ -7,6 +7,12 @@ const NAEL_PROFILE = {
   dob: '2026-12-08',
 };
 
+const MIKHA_PROFILE = {
+  name: 'Mikhayla Hanna Eleanor',
+  dob: '2024-09-18',
+  mode: 'milestone-only',
+};
+
 const SIMULATIONS = [
   { id: 'today', label: 'Hari Ini', week: null },
   { id: 'gs-2', label: 'GS W2-3', week: 2 },
@@ -267,7 +273,7 @@ function analyzeFussiness(phase, lastLogs, nowMs = Date.now()) {
         : 'Durasi sudah melewati rentang nyaman usianya. Tawarkan menyusu sebelum tangis memuncak.',
       steps: [
         'Tawarkan menyusu dari sisi yang direkomendasikan dulu.',
-        'Pastikan perlekatan nyaman; jika payudara terasa penuh/keras, cek Panduan Busui.',
+        'Pastikan perlekatan nyaman dan payudara tidak makin nyeri.',
         'Sendawakan tegak 5–10 menit setelah selesai.',
       ],
     };
@@ -344,9 +350,117 @@ function formatElapsed(mins) {
   return m ? `${h}j ${m}m` : `${h} jam`;
 }
 
+// Peta Milestone Toddler Mikha (18 Bln – 5 Thn), acuan umum Buku KIA / IDAI / CDC
+const MILESTONE_RANGES = [
+  {
+    id: '18-24',
+    label: '18–24 Bln',
+    phaseLabel: 'Fase Toddler • 18–24 Bulan',
+    pillars: {
+      bahasa: ['Mengucapkan beberapa kata bermakna selain “mama/papa”, kosakata bertambah jelas', 'Menunjuk gambar/benda yang disebut orang dewasa', 'Menggeleng/tunjuk untuk menyatakan mau atau tidak'],
+      motorikKasar: ['Jalan mandiri makin mantap, mulai lari dengan langkah kaku', 'Naik tangga dengan berpegangan/dibantu', 'Menendang bola ke depan saat bermain'],
+      motorikHalusKognitif: ['Mencoret-coret bebas di kertas', 'Menyusun 2–3 balok dan memasukkan benda ke wadah', 'Meniru menggambar garis dan mengelompokkan benda sederhana'],
+      sosial: ['Meniru aktivitas orang dewasa di sekitarnya', 'Mulai bermain berdampingan dengan anak lain (paralel)', 'Cemas perpisahan bisa memuncak, menunjuk untuk meminta'],
+    },
+    stimulasi: ['Baca buku bergambar sambil tunjuk & sebut nama benda bersama-sama', 'Ajak menumpuk balok, memasukkan benda, dan bermain bola bersama', 'Latih naik-turun tangga aman dengan didampingi'],
+    redFlags: ['Belum bisa jalan mandiri di usia 18 bulan', 'Kurang dari 6 kata bermakna atau tidak menoleh saat dipanggil nama', 'Tidak menunjuk benda yang diinginkan / kehilangan kata atau keterampilan'],
+  },
+  {
+    id: '24-30',
+    label: '24–30 Bln',
+    phaseLabel: 'Fase Toddler • 24–30 Bulan',
+    pillars: {
+      bahasa: ['Menggabungkan 2 kata yang bermakna (“mau minum”)', 'Menunjuk anggota tubuh yang disebut', 'Memahami perintah sederhana 1–2 langkah'],
+      motorikKasar: ['Lari mulai mantap, kadang masih jatuh', 'Naik tangga 2 kaki per anak tangga dengan dibantu', 'Menendang bola lebih terarah dan mulai melompat kecil menjelang 30 bulan'],
+      motorikHalusKognitif: ['Mencoret garis dan mulai meniru bentuk sederhana', 'Menyusun menara 4–6 balok', 'Makan pakai sendok sendiri walau masih berantakan'],
+      sosial: ['Meniru pekerjaan rumah dan permainan peran sederhana', 'Mulai mengenali diri di cermin/foto', 'Menunjukkan sayang lewat peluk/cium dan mulai menunggu giliran dibantu'],
+    },
+    stimulasi: ['Hitung dan sebut warna benda sehari-hari bersama anak', 'Main pasang-bongkar, sortir bentuk/warna, dan puzzle bongkahan besar', 'Bercerita kegiatan hari ini dengan kalimat pendek berulang'],
+    redFlags: ['Belum menggabungkan 2 kata bermakna di usia 24 bulan', 'Kosakata sangat terbatas atau tidak memahami perintah sederhana', 'Tidak menunjuk hal menarik untuk dibagi perhatiannya, atau ada kemunduran keterampilan'],
+  },
+  {
+    id: '30-36',
+    label: '30–36 Bln',
+    phaseLabel: 'Fase Toddler • 30–36 Bulan',
+    pillars: {
+      bahasa: ['Menggunakan kalimat 2–3 kata yang makin mudah dipahami', 'Menyebut nama sendiri dan mulai bertanya “apa ini?”', 'Memahami banyak perintah dan kata sifat sederhana'],
+      motorikKasar: ['Lari mantap dan mulai lompat dengan dua kaki', 'Naik-turun tangga bergantian kaki dibantu/berpegangan', 'Bisa menendang bola tanpa dibantu pegangan'],
+      motorikHalusKognitif: ['Menggambar lingkaran meniru', 'Menyusun menara 6–9 balok', 'Memakai sendok/garpu dan membuka tutup wadah sederhana'],
+      sosial: ['Mulai bermain bersama anak lain meski masih sebentar-sebentar', 'Meniru emosi dan mulai berbagi mainan dibantu orang dewasa', 'Menunjukkan tanda kesiapan lepas popok siang (bukan dipaksakan)'],
+    },
+    stimulasi: ['Gambar bebas & tempel stiker, latih menggenggam pensil dengan nyaman', 'Permainan pura-pura sederhana (masak-masan, dokter-dokteran)', 'Baca cerita pendek dan ajak menjawab pertanyaan isi gambar'],
+    redFlags: ['Belum memakai kalimat 2 kata di usia 30 bulan', 'Ucapan sulit dipahami sebagian besar oleh orang terdekat', 'Tidak bisa lompat dua kaki / naik tangga dibantu, atau tidak ada permainan pura-pura sama sekali'],
+  },
+  {
+    id: '3-4th',
+    label: '3–4 Thn',
+    phaseLabel: 'Fase Prasekolah • 3–4 Tahun',
+    pillars: {
+      bahasa: ['Membuat kalimat 3–4 kata atau lebih dan bercerita sederhana', 'Sering bertanya “kenapa” dan “di mana”', 'Bercerita tentang kegiatan hari ini dengan kata-kata sendiri'],
+      motorikKasar: ['Lari gesit, melompat, dan mulai lempar-tangkap bola besar', 'Naik tangga bergantian kaki tanpa berpegangan', 'Menari/mengikuti irama dan menjaga keseimbangan sederhana'],
+      motorikHalusKognitif: ['Menggambar orang dengan 2–4 bagian tubuh', 'Menggunting kertas mengikuti garis dibantu', 'Melepas pakaian sendiri dan mulai bereksperimen dengan kancing besar'],
+      sosial: ['Mulai bermain bekerja sama dan menunggu giliran dalam permainan', 'Mengekspresikan emosi dengan kata (“aku sedih/marah”) dibantu', 'Menunjukkan ketertarikan pada teman dan permainan aturan sederhana'],
+    },
+    stimulasi: ['Puzzle sederhana, balok bertingkat, dan menggunting pola garis lurus', 'Ajak membantu tugas rumah sederhana dan bercerita bergantian', 'Bermain bola lempar-tangkap dan aktivitas gerak di luar ruang'],
+    redFlags: ['Tidak bisa membuat kalimat pendek yang dipahami orang lain', 'Tidak meniru atau tidak ada permainan pura-pura', 'Tidak bisa lari/lompat atau kemunduran bicara dan keterampilan'],
+  },
+  {
+    id: '4-5th',
+    label: '4–5 Thn',
+    phaseLabel: 'Fase Prasekolah • 4–5 Tahun',
+    pillars: {
+      bahasa: ['Bercerita runtut tentang 2 kejadian yang dialami', 'Menjawab pertanyaan sederhana dan menyebut warna/angka dasar', 'Kosakata luas dan mulai mengenal huruf di sekitarnya'],
+      motorikKasar: ['Lari cepat, melompat tali sederhana, dan berlatih sepeda', 'Melempar dan menangkap bola yang lebih kecil', 'Menjaga keseimbangan berjalan di garis lurus'],
+      motorikHalusKognitif: ['Menggambar orang lengkap kepala-badan dan benda sederhana', 'Menggunting mengikuti pola garis dan mulai meniru menulis huruf awal namanya', 'Mengenakan pakaian sendiri, menjelang 5 tahun mulai berlatih mengikat tali dibantu'],
+      sosial: ['Memilih teman main dan bisa menegosiasikan permainan sederhana', 'Memahami giliran dan aturan main dengan pengingat', 'Menunjukkan empati dan menghibur teman yang sedih'],
+    },
+    stimulasi: ['Hitung benda di sekitar, tebak-tebakan sederhana, dan baca huruf pada benda sehari-hari', 'Permainan tim bola dan tantangan keseimbangan yang aman', 'Minta anak menceritakan kembali isi buku cerita dengan bahasanya'],
+    redFlags: ['Tidak bisa bercerita tentang pengalaman sederhana secara runtut', 'Tidak tertarik bermain dengan teman atau kontak mata sangat kurang', 'Keterampilan motorik kasar/halus jauh tertinggal dari teman seusia, atau ada kemunduran'],
+  },
+];
+
+function getMikhaAgeInfo(now = new Date()) {
+  const dob = parseLocalDate(MIKHA_PROFILE.dob);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let years = today.getFullYear() - dob.getFullYear();
+  let months = today.getMonth() - dob.getMonth();
+  let days = today.getDate() - dob.getDate();
+  if (days < 0) {
+    months -= 1;
+    const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+    days += prevMonth.getDate();
+  }
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+  const totalMonths = years * 12 + months;
+  const rangeId = totalMonths < 24 ? '18-24' : totalMonths < 30 ? '24-30' : totalMonths < 36 ? '30-36' : totalMonths < 48 ? '3-4th' : '4-5th';
+  const range = MILESTONE_RANGES.find((r) => r.id === rangeId);
+  return {
+    years,
+    months,
+    days,
+    totalMonths,
+    label: `${years} Tahun ${months} Bulan ${days} Hari`,
+    shortLabel: `${years} Thn ${months} Bln`,
+    rangeId,
+    rangeLabel: range.label,
+    phaseLabel: range.phaseLabel,
+  };
+}
+
+function getMilestoneData(rangeId) {
+  return MILESTONE_RANGES.find((r) => r.id === rangeId) || MILESTONE_RANGES[1];
+}
+
 window.NaelTrack = window.NaelTrack || {};
 Object.assign(window.NaelTrack, {
   NAEL_PROFILE,
+  MIKHA_PROFILE,
+  MILESTONE_RANGES,
+  getMikhaAgeInfo,
+  getMilestoneData,
   SIMULATIONS,
   getBabyAgeInfo,
   getPhaseData,

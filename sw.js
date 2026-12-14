@@ -1,11 +1,10 @@
-const CACHE_NAME = 'naeltrack-v3';
+const CACHE_NAME = 'naeltrack-v4';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './phases.js',
-  './busui.js',
   './sync.js',
   './manifest.json',
   './icon.webp',
