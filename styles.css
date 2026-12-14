@@ -446,11 +446,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   margin: 0;
   padding-left: 17px;
   font-size: 0.82rem;
+  line-height: 1.5;
   color: var(--text);
 }
 
 .signs-list li + li {
-  margin-top: 3px;
+  margin-top: 5px;
 }
 
 .hero-date {
@@ -460,6 +461,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 
 .solutions-box {
+  margin-top: 12px;
   background: var(--gold-soft);
   border: 1px solid var(--gold-border);
 }
