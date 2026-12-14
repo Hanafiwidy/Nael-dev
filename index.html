@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <meta id="meta-theme-color" name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -290,7 +292,8 @@
 
         <div class="field-group">
           <label for="sync-pin-input">PIN Keluarga (Sync Ayah-Ibu)</label>
-          <input id="sync-pin-input" type="text" class="text-input" placeholder="PIN keluarga Anda" autocomplete="off">
+          <input id="sync-pin-input" type="text" class="text-input" placeholder="PIN keluarga Anda" autocomplete="off" minlength="8">
+          <p class="field-hint">Minimal 8 karakter. Jangan pakai mode "test" Firebase; atur rules agar hanya keluarga yang bisa membaca ruang ini.</p>
         </div>
         <div class="field-group">
           <label for="sync-endpoint-input">Firebase RTDB URL (opsional)</label>

@@ -14,11 +14,14 @@ const {
   saveSyncConfig,
   pushCloudState,
   pullCloudState,
+  mergeLogs,
 } = window.NaelTrack;
 
 const STORAGE_KEY = 'naeltrack_state_v1';
+const BACKUP_KEY = 'naeltrack_state_backup_v1';
 const THEME_KEY = 'naeltrack_theme_v1';
 const PROFILE_KEY = 'naeltrack_active_profile';
+const MAX_LOGS = 2000;
 const DAY_MS = 86400000;
 
 const $ = (id) => document.getElementById(id);
@@ -67,7 +70,7 @@ let nenTickerId = null;
 let toastTimerId = null;
 
 function persist({ sync = true } = {}) {
-  state.logs = state.logs.slice(0, 250);
+  state.logs = state.logs.slice(0, MAX_LOGS);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   if (sync) {
     pushCloudState(state);
@@ -101,8 +104,7 @@ function formatMmSs(ms) {
 function getLastLogsByType() {
   const latest = { nen: null, pipis: null, pup: null, tidur: null };
   for (const log of state.logs) {
-    if (!latest[log.type]) latest[log.type] = log;
-    if (latest.nen && latest.pipis && latest.pup && latest.tidur) break;
+    if (!latest[log.type] || log.ts > latest[log.type].ts) latest[log.type] = log;
   }
   return latest;
 }
@@ -343,6 +345,10 @@ function applyProfileVisibility() {
   $('mikha-hero-card').hidden = !isMikha;
   $('mikha-milestone-card').hidden = !isMikha;
   document.querySelector('.app-shell').classList.toggle('is-mikha', isMikha);
+  if (isMikha && nenTickerId) {
+    clearInterval(nenTickerId);
+    nenTickerId = null;
+  }
 }
 
 function renderMikha() {
@@ -382,7 +388,7 @@ function renderAll() {
 function logNen(side) {
   const now = Date.now();
   if (state.activeNen) {
-    // Sesi timer versi lama yang masih berjalan: selesaikan dengan sisi aslinya.
+    // Sesi timer versi lama yang masih berjalan: tutup dulu dengan sisi aslinya.
     const finishedSide = state.activeNen.side;
     state.logs.unshift({
       id: `${now}-${Math.random().toString(36).slice(2, 6)}`,
@@ -394,10 +400,6 @@ function logNen(side) {
     });
     state.activeNen = null;
     state.nextSide = finishedSide === 'Kiri' ? 'Kanan' : 'Kiri';
-    persist();
-    renderAll();
-    showToast(`Tersimpan: Nen ${finishedSide}. Berikutnya: ${state.nextSide}`);
-    return;
   }
   state.logs.unshift({
     id: `${now}-${Math.random().toString(36).slice(2, 6)}`,
@@ -503,31 +505,35 @@ function wireEvents() {
 
   $('save-settings-btn').addEventListener('click', async () => {
     state.hpl = $('hpl-input').value;
-    saveSyncConfig({
+    const cfg = saveSyncConfig({
       pin: $('sync-pin-input').value,
       endpoint: $('sync-endpoint-input').value,
     });
     selectedWeek = getBabyAgeInfo(new Date(), state.hpl).actualWeek;
     persist();
     renderAll();
-    $('settings-status').textContent = 'Pengaturan tersimpan.';
+    $('settings-status').textContent = cfg.pin && cfg.pin.length < 8
+      ? 'Tersimpan lokal. Sync nonaktif: PIN minimal 8 karakter.'
+      : 'Pengaturan tersimpan.';
   });
 
   $('pull-sync-btn').addEventListener('click', async () => {
+    if (!window.confirm('Tarik data dari cloud? Log lokal akan digabung, bukan dihapus.')) return;
     const remote = await pullCloudState();
     if (!remote) {
       $('settings-status').textContent = 'Tidak ada data cloud (pastikan PIN & URL valid serta online).';
       return;
     }
+    localStorage.setItem(BACKUP_KEY, localStorage.getItem(STORAGE_KEY) || '');
     state = {
       hpl: remote.hpl || state.hpl,
-      nextSide: remote.nextSide === 'Kanan' ? 'Kanan' : 'Kiri',
-      activeNen: remote.activeNen || null,
-      logs: remote.logs || [],
+      nextSide: remote.nextSide,
+      activeNen: state.activeNen,
+      logs: mergeLogs(state.logs, remote.logs),
     };
     persist({ sync: false });
     renderAll();
-    $('settings-status').textContent = 'Data terbaru berhasil ditarik dari cloud.';
+    $('settings-status').textContent = 'Data cloud digabung. Salinan sebelumnya disimpan sebagai backup lokal.';
   });
 
   $('theme-toggle-btn').addEventListener('click', toggleTheme);

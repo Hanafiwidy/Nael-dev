@@ -240,7 +240,6 @@ function getBabyAgeInfo(now = new Date(), hplIso = '') {
   const dob = parseLocalDate(NAEL_PROFILE.dob);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const diffDays = Math.max(0, Math.floor((today - dob) / 86400000));
-  const dayOfLife = diffDays + 1;
   const umurHari = diffDays;
   const actualWeek = Math.min(52, Math.max(1, Math.floor(diffDays / 7) + 1));
 
@@ -252,7 +251,7 @@ function getBabyAgeInfo(now = new Date(), hplIso = '') {
     }
   }
 
-  return { dayOfLife, diffDays, umurHari, actualWeek, hplOffsetWeeks };
+  return { umurHari, actualWeek, hplOffsetWeeks };
 }
 
 function getPhaseData(week, hplOffsetWeeks = 0) {
