@@ -118,7 +118,7 @@ function renderHeaderAndHandover() {
   $('brand-sub').textContent = NAEL_PROFILE.name;
   document.title = 'NaelTrack — Co-Pilot Harian Nael';
   const age = getBabyAgeInfo(new Date(), state.hpl);
-  $('age-pill').textContent = `Hari ${age.dayOfLife} • W${age.actualWeek}`;
+  $('age-pill').textContent = `Hari ${age.umurHari} • W${age.actualWeek}`;
 
   const last = getLastLogsByType();
   const parts = [];
@@ -172,6 +172,7 @@ function getHeroMoodSvg(type) {
 function renderHeroAndDetective() {
   const age = getBabyAgeInfo(new Date(), state.hpl);
   const phase = getPhaseData(selectedWeek, age.hplOffsetWeeks);
+  $('hero-date').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   $('hero-week-heading').textContent = `Minggu ${phase.week} • ${phase.title}`;
   $('hero-card').classList.toggle('is-stormy', phase.type === 'stormy');
@@ -195,6 +196,7 @@ function renderHeroAndDetective() {
 
   $('hero-summary').textContent = phase.summary;
   $('hero-signs').innerHTML = phase.signs.map((s) => `<li>${s}</li>`).join('');
+  $('hero-solutions').innerHTML = phase.solutions.map((s) => `<li>${s}</li>`).join('');
   $('hero-next-side').textContent = `Sisi berikutnya: ${state.nextSide}`;
   $('hero-hpl-note').textContent = state.hpl
     ? `HPL: ${state.hpl} (geser Leap ${age.hplOffsetWeeks >= 0 ? '+' : ''}${age.hplOffsetWeeks} mgg)`
@@ -257,12 +259,12 @@ function renderTargetsAndHistory() {
   const pipisCount = recent.filter((l) => l.type === 'pipis').length;
   const pupCount = recent.filter((l) => l.type === 'pup').length;
 
-  const target = getNewbornDailyTarget(age.dayOfLife);
+  const target = getNewbornDailyTarget(age.umurHari);
   const pipisGoal = target ? target.pipisTarget : 6;
   const pupGoal = target ? target.pupTarget : 2;
 
   $('target-subtitle').textContent = target
-    ? `Hari ke-${age.dayOfLife} • Pantau kecukupan ASI`
+    ? `Hari ke-${age.umurHari} • Pantau kecukupan ASI`
     : `Minggu ${age.actualWeek} • Output popok 24 jam`;
   $('pipis-count-label').textContent = `${pipisCount} / ${pipisGoal}`;
   $('pup-count-label').textContent = `${pupCount} / ${pupGoal}`;

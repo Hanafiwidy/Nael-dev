@@ -453,6 +453,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   margin-top: 3px;
 }
 
+.hero-date {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.solutions-box {
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-border);
+}
+
+.solutions-box .signs-label {
+  color: var(--gold);
+}
+
 .milestone-grid {
   display: grid;
   grid-template-columns: 1fr;

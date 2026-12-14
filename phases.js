@@ -154,16 +154,94 @@ const WEEK_OVERRIDES = {
   },
 };
 
+// Kotak Solusi di Hero Card: langkah praktis untuk "yang wajar muncul minggu ini"
+const SOLUTIONS_BY_WEEK = {
+  1: [
+    'Susui on demand 8–12× sehari tanpa jadwal ketat; biarkan bayi pegang puting dengan nyaman.',
+    'Sendawakan tegak 5–10 menit tiap selesai nen dan usap punggungnya pelan.',
+    'Gantian istirahat dengan Ayah/Ibu — tidur saat bayi tidur, fase ini paling butuh simpanan energi.',
+  ],
+  2: [
+    'Cluster feeding sore–malam itu normal saat Growth Spurt; tawarkan menyusu sesering mungkin.',
+    'Kurangi stimulasi dan gendong dekat (skin-to-skin) bila melekat terus setelah dilepas.',
+    'Cukupi minum & camilan Ibu; ASI terasa sedikit sementara bagian dari lonjakan, bukan tanda kurang.',
+  ],
+  3: [
+    'Biarkan sesi nen panjang di satu sisi untuk menarik payudara yang penuh, lalu tawarkan sisi lain.',
+    'Istirahat bergantian dan hindari menambah pompaan berlebih saat bayi sedang maraton menyusu.',
+    'Redupkan lampu dan tenangkan kamar — puncak minggu ini biasanya mereda dalam beberapa hari.',
+  ],
+  4: [
+    'Manfaatkan minggu tenang untuk tidur bergantian dan menyiapkan camilan/air minum di sekitar.',
+    'Latih kontak mata dan bicara lembut saat menyusu untuk menguatkan ikatan.',
+    'Siapkan strategi kenyamanan (gendong, white noise) menjelang Leap 1 di minggu 5.',
+  ],
+  5: [
+    'Gendong dekat dan penuh pelukan; kurangi lampu terang dan suara bising di sekitarnya.',
+    'Susui untuk kenyamanan kapan pun dicari — tidak harus selalu karena lapar.',
+    'Gantian jaga 15–20 menit agar Ayah & Ibu tetap punya waktu pulih.',
+  ],
+  6: [
+    'Terima witching hour sore–malam: gendong sambil berjalan pelan dan nyalakan white noise.',
+    'Tawarkan menyusu berulang sesuai permintaan dan kirimkan sendawa tiap kali selesai.',
+    'Sebelum menyimpulkan lapar, cek dulu popok, suhu ruangan, dan pakaiannya.',
+  ],
+  12: [
+    'Saat Growth Spurt, naikkan frekuensi nen sementara dan jaga posisi menyusu yang nyaman.',
+    'Untuk Leap 3, ajak latih gerakan halus seperti ayunan pelan dan tekan kaki perlahan.',
+    'Hitung mundur 3–6 hari; cukupi istirahat bergantian selama combo ini berjalan.',
+  ],
+  16: [
+    'Terima tidur terpecah 30–45 menit sebagai normal; jangan dipaksakan menyusun ulang jadwal.',
+    'Bantu kembali tidur dengan rutinitas konsisten dan lampu redup tanpa mainan berkedip.',
+    'Susui atau peluk singkat saat terbangun, lalu biarkan kembali tertidur sendiri.',
+  ],
+  24: [
+    'Tawarkan ASI lebih sering saat lonjakan; kenalkan MPASI halus bertahap sesuai tanda kesiapan.',
+    'Dorong duduk dan berguling lewat permainan lantai yang aman dan menyenangkan.',
+    'Pertahankan rutinitas tidur; cek apakah rewel datang dari gigi atau adaptasi MPASI.',
+  ],
+  32: [
+    'Jawab separation anxiety dengan hadir dan tenang; ajak main peek-a-boo dan sembunyi-main.',
+    'Biarkan berlatih merangkak/berdiri sebelum tidur dengan pengawasan aman.',
+    'Tunda perubahan besar (pindah kamar, liburan) selama fase regresi ini berjalan.',
+  ],
+  36: [
+    'Saat Growth Spurt 9 bulan, siapkan camilan bergizi dan tawarkan ASI/susu lebih sering.',
+    'Ajak main mengelompokkan benda sederhana (warna, bentuk) sesuai Leap 6.',
+    'Jaga rutinitas tidur tetap; fase ini biasanya mereda 3–6 hari.',
+  ],
+  48: [
+    'Tawarkan tidur siang lebih awal dan waktu bermain melangkah sebelum tidur.',
+    'Biarkan berlatih berdiri/melangkah dengan pengawasan; beri ruang aman di lantai.',
+    'Sabar dengan emosi yang ekspresif — sebutkan perasaannya dengan kata sederhana.',
+  ],
+};
+
+const STORMY_DEFAULT_SOLUTIONS = [
+  'Tawarkan kenyamanan ekstra: gendong dekat, susui bila dicari, skin-to-skin.',
+  'Jaga ritme dasar (makan, popok, tidur) dan kurangi lampu/suara berlebih.',
+  'Gantian jaga 15–20 menit; fase stormy biasanya mereda dalam 3–6 hari.',
+];
+
+const SUNNY_DEFAULT_SOLUTIONS = [
+  'Manfaatkan fase tenang untuk melatih keterampilan baru bersama bayi.',
+  'Pertahankan pola menyusu dan tidur yang sudah terasa nyaman.',
+  'Waktu ideal untuk istirahat bergantian orang tua.',
+];
+
 function parseLocalDate(isoDate) {
   const [y, m, d] = isoDate.split('-').map(Number);
   return new Date(y, m - 1, d);
 }
 
+// umurHari = selisih tanggal lahir–hari ini (8 Des → 14 Des = 6 hari), sesuai hitungan orang tua
 function getBabyAgeInfo(now = new Date(), hplIso = '') {
   const dob = parseLocalDate(NAEL_PROFILE.dob);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const diffDays = Math.max(0, Math.floor((today - dob) / 86400000));
   const dayOfLife = diffDays + 1;
+  const umurHari = diffDays;
   const actualWeek = Math.min(52, Math.max(1, Math.floor(diffDays / 7) + 1));
 
   let hplOffsetWeeks = 0;
@@ -174,7 +252,7 @@ function getBabyAgeInfo(now = new Date(), hplIso = '') {
     }
   }
 
-  return { dayOfLife, diffDays, actualWeek, hplOffsetWeeks };
+  return { dayOfLife, diffDays, umurHari, actualWeek, hplOffsetWeeks };
 }
 
 function getPhaseData(week, hplOffsetWeeks = 0) {
@@ -225,6 +303,7 @@ function getPhaseData(week, hplOffsetWeeks = 0) {
     week: w,
     type: isStormy ? 'stormy' : 'sunny',
     typeLabel: isStormy ? 'Stormy Week' : 'Sunny Week',
+    solutions: SOLUTIONS_BY_WEEK[w] || (isStormy ? STORMY_DEFAULT_SOLUTIONS : SUNNY_DEFAULT_SOLUTIONS),
     tags,
     isGrowthSpurt,
     leapInfo,
